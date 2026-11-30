@@ -33,6 +33,7 @@ The compatibility service listens on `http://127.0.0.1:8787`.
 | `LLAMA_BASE_URL` | `http://127.0.0.1:8080` | llama-server base URL |
 | `LLAMA_CHAT_PATH` | `/v1/chat/completions` | llama-server chat completions path |
 | `LLAMA_API_KEY` | empty | Optional Bearer token sent to llama-server |
+| `LLAMA_MODEL` | empty | Model name sent to llama-server; required in router mode |
 | `LLAMA_MAX_TOKENS` | `512` | Max tokens requested from llama-server |
 | `LLAMA_ENABLE_THINKING` | `false` | Passed as `chat_template_kwargs.enable_thinking` |
 | `JEV_API_KEY` | empty | Optional Bearer token required by this service |
@@ -73,6 +74,11 @@ curl http://127.0.0.1:8787/v1/llama/systemone \
   -d '{"prompt":"Explain photosynthesis in one sentence."}'
 ```
 
+If llama-server runs in router mode (`llama serve`, `/models/load`), set
+`LLAMA_MODEL` in `.env` or pass `model` in the request body. A per-request
+`model` overrides `LLAMA_MODEL`. In single-model mode, omit both; the upstream
+receives no `model` field.
+
 Response:
 
 ```json
@@ -102,3 +108,33 @@ Before calling this a drop-in replacement for the hosted Jev API, compare a real
 ## Privacy and logging
 
 The service does not log request bodies, student answers, authorization headers, or model outputs. It logs request duration and upstream status only. Bind to `127.0.0.1` by default; do not expose this service to a public network without adding appropriate authentication and network controls.
+
+
+
+
+curl -X POST http://127.0.0.1:9931/models/load \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "unsloth/Qwen3.5-4B-GGUF:Q4_K_M"
+  }'
+
+curl http://127.0.0.1:9931/v1/chat/completions \
+  -H "Content-Type: application/json" \
+  -d '{
+    "model": "unsloth/Qwen3.5-4B-GGUF:Q4_K_M",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Hello! Introduce yourself."
+      }
+    ],
+    "temperature": 0.7,
+    "max_tokens": 512
+  }'
+
+
+  llama serve \
+  --no-models-autoload \
+  -ngl all \
+  -c 32768 \
+  --port 8080

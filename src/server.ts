@@ -52,8 +52,8 @@ app.listen(config.PORT, config.HOST, () => {
 	logger.info("Local Jev compatibility service listening", {
 		host: config.HOST,
 		port: config.PORT,
-		layaBaseUrl: config.LAYA_BASE_URL,
-		layaPath: config.LAYA_SYSTEM_ONE_PATH,
+		// layaBaseUrl: config.LAYA_BASE_URL,
+		// layaPath: config.LAYA_SYSTEM_ONE_PATH,
 		llamaBaseUrl: config.LLAMA_BASE_URL,
 		llamaChatPath: config.LLAMA_CHAT_PATH,
 	});

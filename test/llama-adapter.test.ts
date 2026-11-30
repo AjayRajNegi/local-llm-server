@@ -3,7 +3,13 @@ import { fromLlamaResponse, toLlamaRequest } from "../src/llama/adapter";
 
 describe("toLlamaRequest", () => {
   test("maps a prompt to a chat completion request", () => {
-    expect(toLlamaRequest({ prompt: "Explain photosynthesis" })).toEqual({
+    expect(
+      toLlamaRequest({
+        prompt: "Explain photosynthesis",
+        model: "unsloth/Qwen3.5-4B-GGUF:Q4_K_M"
+      })
+    ).toEqual({
+      model: "unsloth/Qwen3.5-4B-GGUF:Q4_K_M",
       messages: [{ role: "user", content: "Explain photosynthesis" }],
       max_tokens: 512,
       chat_template_kwargs: { enable_thinking: false }

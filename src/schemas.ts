@@ -19,7 +19,8 @@ export const LayaResponseSchema = z.object({
  * preserved by the schema so callers can inspect it if needed.
  */
 export const LlamaSystemOneRequestSchema = z.object({
-  prompt: z.string().min(1)
+  prompt: z.string().min(1),
+  model: z.string().min(1).optional()
 }).passthrough();
 
 export const LlamaChatResponseSchema = z.object({
